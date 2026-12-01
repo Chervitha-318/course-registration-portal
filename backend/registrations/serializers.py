@@ -1,10 +1,9 @@
-from rest_framework import serializers
 
+from rest_framework import serializers
 from .models import Registration
 
 
 class RegistrationSerializer(serializers.ModelSerializer):
-
     course_title = serializers.CharField(
         source='course.title',
         read_only=True
@@ -15,25 +14,18 @@ class RegistrationSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
-    registration_number = serializers.SerializerMethodField()
+    registration_number = serializers.IntegerField(read_only=True)
 
     class Meta:
-
         model = Registration
-
         fields = '__all__'
 
-    def get_registration_number(self, obj):
 
-        registrations = Registration.objects.filter(
-            course=obj.course
-        ).order_by('id')
+class RegisterCourseInputSerializer(serializers.Serializer):
+    course = serializers.IntegerField(min_value=1)
 
-        for index, registration in enumerate(
-            registrations,
-            start=1
-        ):
 
-            if registration.id == obj.id:
-
-                return index
+class UpdateRegistrationStatusInputSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(
+        choices=['accepted', 'rejected']
+    )

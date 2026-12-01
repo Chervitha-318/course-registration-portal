@@ -1,4 +1,30 @@
 # Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+*.sqlite3
+db.sqlite3
+
+# Django
+staticfiles/
+media/
+
+# Node
+node_modules/
+.next/
+out/
+.env.local
+.env.development.local
+.env.production.local
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store# Python
 venv/
 __pycache__/
 *.pyc

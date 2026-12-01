@@ -30,5 +30,13 @@ class Registration(models.Model):
 
     registered_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'course'],
+                name='unique_registration_per_user_course',
+            ),
+        ]
+
     def __str__(self):
         return f"{self.user.username} - {self.course.title}"

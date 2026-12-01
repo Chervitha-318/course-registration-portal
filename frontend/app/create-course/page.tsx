@@ -50,7 +50,7 @@ useEffect(() => {
   setLoading(false);
 
 }, []);
-  async function handleCreateCourse(e: any) {
+  async function handleCreateCourse(e: React.FormEvent<HTMLFormElement>) {
 
     e.preventDefault();
 
@@ -83,7 +83,6 @@ useEffect(() => {
 
       setTitle("");
       setDescription("");
-      setInstructor("");
       setSchedule("");
       setCapacity("");
 
