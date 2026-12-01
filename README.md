@@ -98,8 +98,6 @@ The application uses a Django REST API as its backend and a Next.js frontend to 
 
 ## Project Structure
 
-The project is organized into separate frontend and backend applications.
-
 ```text
 course-registration-portal/
 │
@@ -138,8 +136,6 @@ course-registration-portal/
 ---
 
 ## Getting Started
-
-Follow these instructions to run the project locally.
 
 ### Prerequisites
 
@@ -205,11 +201,9 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-The backend will be available at:
+Backend URL:
 
-```text
-http://127.0.0.1:8000/
-```
+`http://127.0.0.1:8000/`
 
 Keep this terminal running.
 
@@ -237,23 +231,19 @@ npm install
 npm run dev
 ```
 
-The frontend will be available at:
+Frontend URL:
 
-```text
-http://localhost:3000/
-```
-
-Open this URL in your browser to access the application.
+`http://localhost:3000/`
 
 ---
 
 ## Admin Account Setup
 
-The application uses a custom `is_admin` field in its Django user model to identify administrators.
+The project uses a custom Django User model with an `is_admin` field to distinguish administrators from regular users.
 
-**Important:** Django's built-in `is_superuser` and the application's custom `is_admin` fields are separate. Creating a Django superuser does not automatically set `is_admin=True` in the current implementation.
+The custom User model automatically sets `is_admin=True` whenever a superuser is saved.
 
-### 1. Create a Django superuser
+### 1. Create an admin account
 
 Navigate to the backend directory and run:
 
@@ -263,46 +253,39 @@ python manage.py createsuperuser
 
 Enter the required username, email, and password.
 
-### 2. Enable administrator access
+### 2. Automatic admin permission
 
-Open the Django shell:
-
-```bash
-python manage.py shell
-```
-
-Run the following commands:
+The custom User model overrides the `save()` method:
 
 ```python
-from django.contrib.auth import get_user_model
+class User(AbstractUser):
+    is_admin = models.BooleanField(default=False)
 
-User = get_user_model()
+    def save(self, *args, **kwargs):
+        if self.is_superuser:
+            self.is_admin = True
 
-user = User.objects.get(username="your_username")
-
-user.is_admin = True
-user.save()
-
-exit()
+        super().save(*args, **kwargs)
 ```
 
-Replace `your_username` with the username of the superuser you created.
+This ensures:
+
+- Django superusers automatically receive `is_admin=True`.
+- Regular users retain `is_admin=False` by default.
+- No manual database or Django shell modification is required when creating a superuser.
 
 ### 3. Log in as administrator
 
-1. Open the frontend.
-2. Navigate to the login page.
-3. Enter your administrator credentials.
-4. Log out and log in again if you were already logged in before changing the admin flag.
-5. Access the admin dashboard.
-
-The refreshed JWT token contains the `is_admin` claim used by the frontend.
+1. Start the frontend and backend servers.
+2. Open the login page.
+3. Log in using the superuser credentials.
+4. Access the admin dashboard and administrator features.
 
 ---
 
 ## Authentication
 
-The application uses JSON Web Tokens (JWT) for authentication.
+The application uses JSON Web Tokens (JWT) for authentication through Django REST Framework Simple JWT.
 
 The authentication flow is:
 
@@ -318,13 +301,10 @@ Administrator information is included in the JWT payload through the custom toke
 Example:
 
 ```python
-class MyTokenObtainPairSerializer(
-    TokenObtainPairSerializer
-):
+class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     @classmethod
     def get_token(cls, user):
-
         token = super().get_token(user)
 
         token['username'] = user.username
@@ -337,9 +317,9 @@ class MyTokenObtainPairSerializer(
 
 ## Running the Application
 
-To use the application, both servers must be running simultaneously.
+Both servers must be running simultaneously.
 
-| Component | Local URL                                      |
+| Component | URL                                            |
 | --------- | ---------------------------------------------- |
 | Frontend  | [http://localhost:3000](http://localhost:3000) |
 | Backend   | [http://127.0.0.1:8000](http://127.0.0.1:8000) |
@@ -362,13 +342,13 @@ Some pages require authentication and administrator privileges.
 
 ### Backend Tests
 
-Navigate to the backend directory:
+Run the Django system check:
 
 ```bash
 python manage.py check
 ```
 
-Run the Django test suite:
+Run the backend test suite:
 
 ```bash
 python manage.py test
@@ -376,7 +356,7 @@ python manage.py test
 
 ### Frontend Checks
 
-Navigate to the frontend directory:
+Run ESLint:
 
 ```bash
 npm run lint
@@ -387,8 +367,6 @@ Check the production build:
 ```bash
 npm run build
 ```
-
-These commands help identify code-quality issues and production build errors.
 
 ---
 
@@ -403,8 +381,8 @@ Potential improvements include:
 - Waitlists for full courses.
 - Improved dashboard analytics.
 - PostgreSQL deployment.
-- Automated testing for frontend components.
-- Deployment to a production hosting platform.
+- Automated frontend component testing.
+- Production deployment.
 
 ---
 
@@ -412,4 +390,4 @@ Potential improvements include:
 
 **Chervitha**
 
-Course Registration Portal — Full-Stack Web Development Project
+Course Registration Portal — Full-Stack Web Development Project.
